@@ -1,0 +1,6 @@
+result_dir="./RESULT"
+config_dir="./CONFIG"
+temp_dir="./TEMP"
+log_dir="./LOG"
+source_dir="./SRC"
+bharqs_2022_a="./SRC"
