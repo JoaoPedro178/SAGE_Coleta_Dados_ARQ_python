@@ -59,6 +59,16 @@ def coleta_bh_chave(id: list, pas_r: str, versao: int):
     for i in id:
         buffer = bh_chave[bh_chave['id'].str.contains(fr'^{i}[ \t\r\n\f].*$')].tail(1)
         result[buffer['id'].to_string(index=False).strip()] = buffer['bh_chave'].to_string(index=False).strip()
+    if versao == 1:
+        logging.info("########## Antes da virada ##########")
+        for k, v in result.items():
+            logging.info(f"{k}  ->  {v}")
+        logging.info("######################################")
+    if versao == 2:
+        logging.info("########## Depois da virada ##########")
+        for k, v in result.items():
+            logging.info(f"{k}  ->  {v}")
+        logging.info("######################################")
     return result
 
 def coleta_dados(bh_chave_id: dict, regex_dthr: str, regex_bhpas: str, out_dir: str, processo: int):

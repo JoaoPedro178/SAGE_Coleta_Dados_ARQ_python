@@ -5,7 +5,6 @@ import multiprocessing
 
 if __name__ == "__main__":
     
-    print(multiprocessing.cpu_count())
     open('./LOG/coleta.log', 'w').close()   # Deleta o conteúdo do coleta.log
     
     REGEX_DTHR=r'^2022-.*$'
