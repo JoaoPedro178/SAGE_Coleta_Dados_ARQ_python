@@ -1,7 +1,7 @@
 from concurrent import futures
 import functions
 import paths
-import os
+
 
 if __name__ == "__main__":
     
