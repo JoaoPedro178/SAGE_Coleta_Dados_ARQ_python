@@ -3,16 +3,20 @@ import os
 import re
 import logging
 import paths
+import duckdb
+import csv
 
 
 logging.basicConfig(
-    filename=f'{paths.log}/coleta.log',
+    filename=f'{paths.LOG}/coleta.log',
     format='%(levelname)s %(asctime)s %(message)s',
     datefmt='%d/%m/%Y %I:%M:%S %p',
     filemode='a',
     level=logging.INFO
 )
 
+def limpa_aquivo_de_log():
+    open('./LOG/coleta.log', 'w').close()
 
 def coleta_id_conf() -> list:
     """
@@ -21,7 +25,7 @@ def coleta_id_conf() -> list:
     """
     buffer_id = list()
     lista_id = list()
-    with open(f"{paths.config}/id", 'r') as f:
+    with open(f"{paths.CONFIG}/id", 'r') as f:
         for i in f:
             buffer_id.append(i)
     for i in buffer_id:
@@ -47,9 +51,9 @@ def coleta_bh_chave(id: list, pas_r: str, versao: int):
         indice_colunas = [3, 5]
     if versao == 2:
         indice_colunas = [3, 11]
-    pas_r_dados = [f for f in os.listdir(paths.bharqs) if re.match(rf'^{pas_r}$', f)]
+    pas_r_dados = [f for f in os.listdir(paths.BHARQS) if re.match(rf'^{pas_r}$', f)]
     bh_chave = pd.read_csv(
-        f"{paths.bharqs}/{pas_r_dados[0]}",
+        f"{paths.BHARQS}/{pas_r_dados[0]}",
         sep=',',
         names=["bh_chave","id"],
         usecols= indice_colunas,
@@ -60,7 +64,7 @@ def coleta_bh_chave(id: list, pas_r: str, versao: int):
         buffer = bh_chave[bh_chave['id'].str.contains(fr'^{i}[ \t\r\n\f].*$')].tail(1)
         result[buffer['id'].to_string(index=False).strip()] = buffer['bh_chave'].to_string(index=False).strip()
     if versao == 1:
-        logging.info("########## Antes da virada ##########")
+        logging.info("########## Antes da virada ###########")
         for k, v in result.items():
             logging.info(f"{k}  ->  {v}")
         logging.info("######################################")
@@ -71,45 +75,66 @@ def coleta_bh_chave(id: list, pas_r: str, versao: int):
         logging.info("######################################")
     return result
 
-def coleta_dados(bh_chave_id: dict, regex_dthr: str, regex_bhpas: str, out_dir: str, processo: int):
+def coleta_dados(bh_chave_id: dict, regex_dthr: str, regex_bhpas: str, processo: int, biblioteca : int):
     """
     Argumentos:
         bh_chave_id (dict): Dicionário contendo os pares {"identificador": "bh_chave"}
-        regex_dthr (str): Expressão regular que será utilizada na coluna "bh_dthr"
         regex_bhpas (str): Expressão regular que será utilizada para encontrar os arquivos bhpas_h*dados
-        out_dir (str): Diretório para onde será enviada a coleta
+        biblioteca (int): 1 - Pandas; 2 - DuckDB
     """
-    bhpas_h_dados = [f for f in os.listdir(paths.bharqs) if re.match(regex_bhpas, f)]    
+    bhpas_h_dados = [f for f in os.listdir(paths.BHARQS) if re.match(regex_bhpas, f)]
     for f in bhpas_h_dados:
         logging.info(f'Processo {processo}: {f}')
         if re.match(r'^bhpas_h_[0-9]{4}_[0-9]{2}_[0-9]{2}\.dados$', str(f)): # BHARQS antes da virada
-            dados = pd.read_csv(
-                f"{paths.bharqs}/{f}",
-                sep=',',
-                usecols=[0, 1, 9],
-                names=["bh_dthr", "bh_chave", "valor"],
-                index_col=False,
-                dtype={
-                    'bh_chave': 'category',
-                    'bh_dthr': 'category',
-                    'valor': 'Float32'
-                })
-            dados = dados[dados['bh_dthr'].str.contains(regex_dthr)]
-            for k, v in bh_chave_id[0].items():
-                dados[dados["bh_chave"].str.contains(rf'^{v}$')].drop("bh_chave", axis=1).to_csv(f"{out_dir}/{k}.csv", mode='a', index=False, header=False)   
-        if re.match(r'^bhpas_h_[0-9]{4}-[0-9]{2}-[0-9]{2}\.dados$', str(f)): # BHARQS depois da virada
-            for dados in pd.read_csv(
-                f"{paths.bharqs}/{f}",
-                sep=',',
-                usecols=[0, 2, 8],
-                index_col=False,
-                dtype={
-                    'bh_dthr': 'category',
-                    'bh_chave': 'category',
-                    'valor': 'Float32'
-                    },
-                chunksize=2000000
-                ):
+            
+            if biblioteca == 1:
+                dados = pd.read_csv(
+                    f"{paths.BHARQS}/{f}",
+                    sep=',',
+                    usecols=[0, 1, 9],
+                    names=["bh_dthr", "bh_chave", "valor"],
+                    index_col=False,
+                    dtype={
+                        'bh_chave': 'category',
+                        'bh_dthr': 'category',
+                        'valor': 'Float32'
+                    })
                 dados = dados[dados['bh_dthr'].str.contains(regex_dthr)]
-                for k, v in bh_chave_id[1].items():
-                    dados[dados["bh_chave"].str.contains(fr'^{v}$')].drop("bh_chave", axis=1).to_csv(f"{out_dir}/{k}.csv", mode='a', index=False, header=False)
+                for k, v in bh_chave_id[0].items():
+                    dados[dados["bh_chave"].str.contains(rf'^{v}$')].drop("bh_chave", axis=1).to_csv(f"{paths.RESULT}/{k}.csv", mode='a', index=False, header=False)   
+                    
+            if biblioteca == 2:
+                dados = duckdb.read_csv(f"{paths.BHARQS}/{f}")
+                for k, v in bh_chave_id[0].items():
+                    dados.query("pas_h", f"COPY(SELECT column00 as bh_dthr, column01 as bh_chave, column09 as valor FROM pas_h WHERE bh_chave = {v}) TO '{paths.TEMP}/{k}.temp' CSV HEADER")
+                    with open(f"{paths.TEMP}/{k}.temp") as temp:
+                        with open(f"{paths.RESULT}/{k}.csv", "a") as result:
+                            result.write(temp.read())
+                    
+        if re.match(r'^bhpas_h_[0-9]{4}-[0-9]{2}-[0-9]{2}\.dados$', str(f)): # BHARQS depois da virada
+            
+            if biblioteca == 1:
+                for dados in pd.read_csv(
+                    f"{paths.BHARQS}/{f}",
+                    sep=',',
+                    usecols=[0, 2, 8],
+                    index_col=False,
+                    dtype={
+                        'bh_dthr': 'category',
+                        'bh_chave': 'category',
+                        'valor': 'Float32'
+                        },
+                    chunksize=2000000
+                    ):
+                    dados = dados[dados['bh_dthr'].str.contains(regex_dthr)]
+                    for k, v in bh_chave_id[1].items():
+                        dados[dados["bh_chave"].str.contains(fr'^{v}$')].drop("bh_chave", axis=1).to_csv(f"{paths.RESULT}/{k}.csv", mode='a', index=False, header=False)
+     
+            if biblioteca == 2:
+                dados = duckdb.read_csv(f"{paths.BHARQS}/{f}")
+                for k, v in bh_chave_id[1].items():                    
+                    dados.query("pas_h", f"COPY(SELECT bh_dthr, bh_chave, valor FROM pas_h WHERE bh_chave = {v}) TO '{paths.TEMP}/{k}.temp' CSV HEADER")
+                    with open(f"{paths.TEMP}/{k}.temp") as temp:
+                        with open(f"{paths.RESULT}/{k}.csv", "a") as result:
+                            result.write(temp.read())
+                    

@@ -1,24 +1,15 @@
 from concurrent import futures
 import functions
-import paths
 
 
 if __name__ == "__main__":
-    
-    open('./LOG/coleta.log', 'w').close()   # Deleta o conteúdo do coleta.log
-    
-    REGEX_DTHR=r'^2022-.*$'
-    
-    REGEX_BHPAS_CORE_1 = r'^bhpas_h_[0-9]{4}_[0-9]{2}_15\.dados$'
-    REGEX_BHPAS_CORE_2 = r'^bhpas_h_[0-9]{4}_[0-9]{2}_15\.dados$'
-    REGEX_BHPAS_CORE_3 = r'^bhpas_h_[0-9]{4}_[0-9]{2}_15\.dados$'
-    REGEX_BHPAS_CORE_4 = r'^bhpas_h_[0-9]{4}_[0-9]{2}_15\.dados$'
-    REGEX_BHPAS_CORE_5 = r'^bhpas_h_[0-9]{4}_[0-9]{2}_15\.dados$'
-    REGEX_BHPAS_CORE_6 = r'^bhpas_h_[0-9]{4}_[0-9]{2}_15\.dados$'
-    
+
+    functions.limpa_aquivo_de_log()
+
     PAS_R_ANTES_VIRADA = 'pas_r_2022_01_07_16_31_50.dados'
     PAS_R_DEPOIS_VIRADA = 'pas_r_2022_01_07_16_51_43.dados'
-
+    REGEX_DTHR = r'^2022-.*$'
+    BIBLIOTECA = 2
     bh_chave_id = list()
     id_config = functions.coleta_id_conf()
 
@@ -29,11 +20,21 @@ if __name__ == "__main__":
     bh_chave_id.append(colata_bh_chave_core_1.result())
     bh_chave_id.append(colata_bh_chave_core_2.result())
 
+    if BIBLIOTECA == 1:
+        PROCESSOS = {
+            1: r'^bhpas_h_[0-9]{4}_[0-9]{2}_[0-9]{2}\.dados$',
+            2: r'^bhpas_h_[0-9]{4}_[0-9]{2}_[0-9]{2}\.dados$',
+            3: r'^bhpas_h_[0-9]{4}_[0-9]{2}_[0-9]{2}\.dados$',
+            4: r'^bhpas_h_[0-9]{4}_[0-9]{2}_[0-9]{2}\.dados$',
+            5: r'^bhpas_h_[0-9]{4}_[0-9]{2}_[0-9]{2}\.dados$',
+            6: r'^bhpas_h_[0-9]{4}_[0-9]{2}_[0-9]{2}\.dados$',
+        }
+
+    if BIBLIOTECA == 2:
+        PROCESSOS = {
+            1: r'^bhpas_h_[0-9]{4}_[0-9]{2}_[0-9]{2}\.dados$'
+        }
 
     with futures.ProcessPoolExecutor() as executor:
-        coleta_dados_core_1 = executor.submit(functions.coleta_dados, bh_chave_id, REGEX_DTHR, REGEX_BHPAS_CORE_1, paths.result, 1)
-        coleta_dados_core_2 = executor.submit(functions.coleta_dados, bh_chave_id, REGEX_DTHR, REGEX_BHPAS_CORE_2, paths.result, 2)
-        coleta_dados_core_3 = executor.submit(functions.coleta_dados, bh_chave_id, REGEX_DTHR, REGEX_BHPAS_CORE_3, paths.result, 3)
-        coleta_dados_core_4 = executor.submit(functions.coleta_dados, bh_chave_id, REGEX_DTHR, REGEX_BHPAS_CORE_4, paths.result, 4)
-        coleta_dados_core_5 = executor.submit(functions.coleta_dados, bh_chave_id, REGEX_DTHR, REGEX_BHPAS_CORE_5, paths.result, 5)
-        coleta_dados_core_6 = executor.submit(functions.coleta_dados, bh_chave_id, REGEX_DTHR, REGEX_BHPAS_CORE_6, paths.result, 6)
+        for numero_processo, regex_bhpas in PROCESSOS.items():
+            coleta_dados = executor.submit(functions.coleta_dados, bh_chave_id, REGEX_DTHR, regex_bhpas, numero_processo, BIBLIOTECA)
