@@ -1,3 +1,5 @@
 BHARQS
 venv
 TEMP
+*.csv
+LOG

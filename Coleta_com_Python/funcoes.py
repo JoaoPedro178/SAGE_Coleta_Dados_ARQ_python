@@ -6,6 +6,24 @@ import re
 
 import caminhos
 
+def cria_estrutura_diretorios():
+
+    diretorios = {
+        "RESULTADO": caminhos.RESULTADO,
+        "CONFIGURACAO": caminhos.CONFIGURACAO,
+        "LOG": caminhos.LOG,
+        "BHARQS": caminhos.BHARQS,
+        "TEMPORARIO": caminhos.TEMPORARIO
+    }
+
+    for nome, caminho in diretorios.items():
+        if(os.path.isdir(caminho) == False):
+            if(nome == "CONFIGURACAO"):
+                os.mkdir(caminho)
+                open(f"{caminho}/id", 'a').close()
+            os.mkdir(caminho)
+
+cria_estrutura_diretorios()
 
 logging.basicConfig(
     filename=f'{caminhos.LOG}/coleta.log',
@@ -140,4 +158,3 @@ def coleta_dados(bh_chave_id: dict, regex_dthr: str, regex_bhpas: str, processo:
                     with open(f"{caminhos.TEMPORARIO}/{k}.temp") as temp:
                         with open(f"{caminhos.RESULTADO}/{k}.csv", "a") as result:
                             result.write(temp.read())
-                    
