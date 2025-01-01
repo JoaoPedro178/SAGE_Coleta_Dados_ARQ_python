@@ -10,7 +10,7 @@ if __name__ == "__main__":
     PAS_R_ANTES_VIRADA = 'pas_r_2022_01_07_16_31_50.dados'
     PAS_R_DEPOIS_VIRADA = 'pas_r_2022_01_07_16_51_43.dados'
     REGEX_DTHR = r'^2022-.*$' #Em desenvolvimento...
-    BIBLIOTECA = 2 #1 - Pandas; 2 - DuckDB
+    BIBLIOTECA = 1 #1 - Pandas; 2 - DuckDB
     bh_chave_id = list()
     id_config = funcoes.coleta_id_conf()
 

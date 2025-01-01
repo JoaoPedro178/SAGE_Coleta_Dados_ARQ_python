@@ -1,0 +1,56 @@
+INFO 01/01/2025 03:26:23 PM ########## Depois da virada ##########
+INFO 01/01/2025 03:26:23 PM SITAT_4ATB-20_MVA  ->  5993
+INFO 01/01/2025 03:26:23 PM JTEJU_JUAUX_QD1_MVA  ->  3534
+INFO 01/01/2025 03:26:23 PM BTEIV_SAQD1TB_KA  ->  784
+INFO 01/01/2025 03:26:23 PM BTEIV_SAQD1TB_KB  ->  785
+INFO 01/01/2025 03:26:23 PM BTEIV_SAQD1TB_KC  ->  786
+INFO 01/01/2025 03:26:23 PM BTEIV_SAQD2TB_KA  ->  787
+INFO 01/01/2025 03:26:23 PM BTEIV_SAQD2TB_KB  ->  788
+INFO 01/01/2025 03:26:23 PM BTEIV_SAQD2TB_KC  ->  789
+INFO 01/01/2025 03:26:23 PM ######################################
+INFO 01/01/2025 03:26:23 PM ########## Antes da virada ###########
+INFO 01/01/2025 03:26:23 PM SITAT_4ATB-20_MVA  ->  6693
+INFO 01/01/2025 03:26:23 PM JTEJU_JUAUX_QD1_MVA  ->  5531
+INFO 01/01/2025 03:26:23 PM BTEIV_SAQD1TB_KA  ->  2807
+INFO 01/01/2025 03:26:23 PM BTEIV_SAQD1TB_KB  ->  2808
+INFO 01/01/2025 03:26:23 PM BTEIV_SAQD1TB_KC  ->  2809
+INFO 01/01/2025 03:26:23 PM BTEIV_SAQD2TB_KA  ->  2810
+INFO 01/01/2025 03:26:23 PM BTEIV_SAQD2TB_KB  ->  2811
+INFO 01/01/2025 03:26:23 PM BTEIV_SAQD2TB_KC  ->  2812
+INFO 01/01/2025 03:26:23 PM ######################################
+INFO 01/01/2025 03:26:24 PM Processo 1: bhpas_h_2022_03_15.dados
+INFO 01/01/2025 03:26:24 PM Processo 2: bhpas_h_2022_03_15.dados
+INFO 01/01/2025 03:26:24 PM Processo 3: bhpas_h_2022_03_15.dados
+INFO 01/01/2025 03:26:24 PM Processo 4: bhpas_h_2022_03_15.dados
+INFO 01/01/2025 03:26:24 PM Processo 5: bhpas_h_2022_03_15.dados
+INFO 01/01/2025 03:26:24 PM Processo 6: bhpas_h_2022_03_15.dados
+INFO 01/01/2025 03:26:34 PM Processo 1: bhpas_h_2022_03_16.dados
+INFO 01/01/2025 03:26:34 PM Processo 5: bhpas_h_2022_03_16.dados
+INFO 01/01/2025 03:26:34 PM Processo 4: bhpas_h_2022_03_16.dados
+INFO 01/01/2025 03:26:34 PM Processo 6: bhpas_h_2022_03_16.dados
+INFO 01/01/2025 03:26:34 PM Processo 2: bhpas_h_2022_03_16.dados
+INFO 01/01/2025 03:26:34 PM Processo 3: bhpas_h_2022_03_16.dados
+INFO 01/01/2025 03:26:44 PM Processo 6: bhpas_h_2022_03_17.dados
+INFO 01/01/2025 03:26:44 PM Processo 4: bhpas_h_2022_03_17.dados
+INFO 01/01/2025 03:26:44 PM Processo 1: bhpas_h_2022_03_17.dados
+INFO 01/01/2025 03:26:44 PM Processo 5: bhpas_h_2022_03_17.dados
+INFO 01/01/2025 03:26:44 PM Processo 2: bhpas_h_2022_03_17.dados
+INFO 01/01/2025 03:26:44 PM Processo 3: bhpas_h_2022_03_17.dados
+INFO 01/01/2025 03:26:54 PM Processo 1: bhpas_h_2022_03_18.dados
+INFO 01/01/2025 03:26:54 PM Processo 6: bhpas_h_2022_03_18.dados
+INFO 01/01/2025 03:26:54 PM Processo 3: bhpas_h_2022_03_18.dados
+INFO 01/01/2025 03:26:54 PM Processo 4: bhpas_h_2022_03_18.dados
+INFO 01/01/2025 03:26:54 PM Processo 5: bhpas_h_2022_03_18.dados
+INFO 01/01/2025 03:26:54 PM Processo 2: bhpas_h_2022_03_18.dados
+INFO 01/01/2025 03:27:04 PM Processo 5: bhpas_h_2022_03_19.dados
+INFO 01/01/2025 03:27:04 PM Processo 3: bhpas_h_2022_03_19.dados
+INFO 01/01/2025 03:27:04 PM Processo 1: bhpas_h_2022_03_19.dados
+INFO 01/01/2025 03:27:04 PM Processo 6: bhpas_h_2022_03_19.dados
+INFO 01/01/2025 03:27:04 PM Processo 4: bhpas_h_2022_03_19.dados
+INFO 01/01/2025 03:27:05 PM Processo 2: bhpas_h_2022_03_19.dados
+INFO 01/01/2025 03:27:14 PM Processo 3: bhpas_h_2022_03_20.dados
+INFO 01/01/2025 03:27:14 PM Processo 4: bhpas_h_2022_03_20.dados
+INFO 01/01/2025 03:27:14 PM Processo 1: bhpas_h_2022_03_20.dados
+INFO 01/01/2025 03:27:14 PM Processo 5: bhpas_h_2022_03_20.dados
+INFO 01/01/2025 03:27:14 PM Processo 6: bhpas_h_2022_03_20.dados
+INFO 01/01/2025 03:27:15 PM Processo 2: bhpas_h_2022_03_20.dados
