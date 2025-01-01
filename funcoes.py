@@ -16,7 +16,7 @@ logging.basicConfig(
 )
 
 def limpa_aquivo_de_log():
-    open('./LOG/coleta.log', 'w').close()
+    open(f'{caminhos.LOG}/coleta.log', 'w').close()
 
 def coleta_id_conf() -> list:
     """
