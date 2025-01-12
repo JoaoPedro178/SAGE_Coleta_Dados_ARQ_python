@@ -1,4 +1,4 @@
-APLICACAO = "D:/Scripts/Coleta_Dados_SAGE_PAS"
+APLICACAO = "/home/joao-pedro/Projetos/Coleta_Dados_SAGE_PAS"
 RESULTADO = f"{APLICACAO}/RESULT"
 CONFIGURACAO = f"{APLICACAO}/CONFIG"
 LOG = f"{APLICACAO}/LOG"

@@ -23,7 +23,7 @@ def cria_estrutura_diretorios():
                 open(f"{caminho}/id", 'a').close()
             os.mkdir(caminho)
 
-cria_estrutura_diretorios()
+#cria_estrutura_diretorios()
 
 logging.basicConfig(
     filename=f'{caminhos.LOG}/coleta.log',
@@ -62,14 +62,14 @@ def coleta_bh_chave(id: list, pas_r: str, versao: int):
         versao (int): 1-Antes da virada; 2-Depois da virada
 
     Retorno:
-        result(dict): Dicionário contendo os pares {"identificador": "bh_chave"}
+        resultado(dict): Dicionário contendo os pares {"identificador": "bh_chave"}
     """
-    result = dict()
+    resultado = dict()
     if versao == 1:
         indice_colunas = [3, 5]
     if versao == 2:
         indice_colunas = [3, 11]
-    pas_r_dados = [f for f in os.listdir(caminhos.BHARQS) if re.match(rf'^{pas_r}$', f)]
+    pas_r_dados = [arquivo for arquivo in os.listdir(caminhos.BHARQS) if re.match(rf'^{pas_r}$', arquivo)]
     bh_chave = pd.read_csv(
         f"{caminhos.BHARQS}/{pas_r_dados[0]}",
         sep=',',
@@ -80,18 +80,18 @@ def coleta_bh_chave(id: list, pas_r: str, versao: int):
     )
     for i in id:
         buffer = bh_chave[bh_chave['id'].str.contains(fr'^{i}[ \t\r\n\f].*$')].tail(1)
-        result[buffer['id'].to_string(index=False).strip()] = buffer['bh_chave'].to_string(index=False).strip()
+        resultado[buffer['id'].to_string(index=False).strip()] = buffer['bh_chave'].to_string(index=False).strip()
     if versao == 1:
         logging.info("########## Antes da virada ###########")
-        for k, v in result.items():
+        for k, v in resultado.items():
             logging.info(f"{k}  ->  {v}")
         logging.info("######################################")
     if versao == 2:
         logging.info("########## Depois da virada ##########")
-        for k, v in result.items():
+        for k, v in resultado.items():
             logging.info(f"{k}  ->  {v}")
         logging.info("######################################")
-    return result
+    return resultado
 
 def coleta_dados(bh_chave_id: dict, regex_dthr: str, regex_bhpas: str, processo: int, biblioteca : int):
     """
@@ -100,16 +100,16 @@ def coleta_dados(bh_chave_id: dict, regex_dthr: str, regex_bhpas: str, processo:
         regex_bhpas (str): Expressão regular que será utilizada para encontrar os arquivos bhpas_h*dados
         biblioteca (int): 1 - Pandas; 2 - DuckDB
     """
-    bhpas_h_dados = [f for f in os.listdir(caminhos.BHARQS) if re.match(regex_bhpas, f)]
-    for f in bhpas_h_dados:
-        logging.info(f'Processo {processo}: {f}')
+    bhpas_h_dados = [arquivo for arquivo in os.listdir(caminhos.BHARQS) if re.match(regex_bhpas, arquivo)]
+    for arquivo in bhpas_h_dados:
+        logging.info(f'Processo {processo}: {arquivo}')
         
         # BHARQS antes da virada
-        if re.match(r'^bhpas_h_[0-9]{4}_[0-9]{2}_[0-9]{2}\.dados$', str(f)):
+        if re.match(r'^bhpas_h_[0-9]{4}_[0-9]{2}_[0-9]{2}\.dados$', str(arquivo)):
             
             if biblioteca == 1:
                 dados = pd.read_csv(
-                    f"{caminhos.BHARQS}/{f}",
+                    f"{caminhos.BHARQS}/{arquivo}",
                     sep=',',
                     usecols=[0, 1, 9],
                     names=["bh_dthr", "bh_chave", "valor"],
@@ -120,23 +120,26 @@ def coleta_dados(bh_chave_id: dict, regex_dthr: str, regex_bhpas: str, processo:
                         'valor': 'Float32'
                     })
                 dados = dados[dados['bh_dthr'].str.contains(regex_dthr)]
-                for k, v in bh_chave_id[0].items():
-                    dados[dados["bh_chave"].str.contains(rf'^{v}$')].drop("bh_chave", axis=1).to_csv(f"{caminhos.RESULTADO}/{k}.csv", mode='a', index=False, header=False)   
+                for id, bh_chave in bh_chave_id[0].items():
+                    dados[
+                        dados["bh_chave"].str.contains(rf'^{bh_chave}$')].drop(
+                            "bh_chave", axis=1).to_csv(
+                                f"{caminhos.RESULTADO}/{id}.csv", mode='a', index=False, header=False)   
                     
             if biblioteca == 2:
-                dados = dk.read_csv(f"{caminhos.BHARQS}/{f}")
-                for k, v in bh_chave_id[0].items():
-                    dados.query("pas_h", f"COPY(SELECT column00 as bh_dthr, column01 as bh_chave, column09 as valor FROM pas_h WHERE bh_chave = {v}) TO '{caminhos.TEMPORARIO}/{k}.temp' CSV HEADER")
-                    with open(f"{caminhos.TEMPORARIO}/{k}.temp") as temp:
-                        with open(f"{caminhos.RESULTADO}/{k}.csv", "a") as result:
+                dados = dk.read_csv(f"{caminhos.BHARQS}/{arquivo}")
+                for id, bh_chave in bh_chave_id[0].items():
+                    dados.query("pas_h", f"COPY(SELECT column00 as bh_dthr, column01 as bh_chave, column09 as valor FROM pas_h WHERE bh_chave = {bh_chave}) TO '{caminhos.TEMPORARIO}/{id}.temp' CSV HEADER")
+                    with open(f"{caminhos.TEMPORARIO}/{id}.temp") as temp:
+                        with open(f"{caminhos.RESULTADO}/{id}.csv", "a") as result:
                             result.write(temp.read())
          
         # BHARQS depois da virada
-        if re.match(r'^bhpas_h_[0-9]{4}-[0-9]{2}-[0-9]{2}\.dados$', str(f)):
+        if re.match(r'^bhpas_h_[0-9]{4}-[0-9]{2}-[0-9]{2}\.dados$', str(arquivo)):
             
             if biblioteca == 1:
                 for dados in pd.read_csv(
-                    f"{caminhos.BHARQS}/{f}",
+                    f"{caminhos.BHARQS}/{arquivo}",
                     sep=',',
                     usecols=[0, 2, 8],
                     index_col=False,
@@ -152,7 +155,7 @@ def coleta_dados(bh_chave_id: dict, regex_dthr: str, regex_bhpas: str, processo:
                         dados[dados["bh_chave"].str.contains(fr'^{v}$')].drop("bh_chave", axis=1).to_csv(f"{caminhos.RESULTADO}/{k}.csv", mode='a', index=False, header=False)
      
             if biblioteca == 2:
-                dados = dk.read_csv(f"{caminhos.BHARQS}/{f}")
+                dados = dk.read_csv(f"{caminhos.BHARQS}/{arquivo}")
                 for k, v in bh_chave_id[1].items():                    
                     dados.query("pas_h", f"COPY(SELECT bh_dthr, bh_chave, valor FROM pas_h WHERE bh_chave = {v}) TO '{caminhos.TEMPORARIO}/{k}.temp' CSV HEADER")
                     with open(f"{caminhos.TEMPORARIO}/{k}.temp") as temp:
